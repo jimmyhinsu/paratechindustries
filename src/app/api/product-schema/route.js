@@ -34,6 +34,30 @@ export async function GET(request) {
   const localMap = readLocalSchemas();
 
   if (!slug) {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("slug, custom_schema");
+
+      if (!error && data && data.length > 0) {
+        const mergedMap = { ...localMap };
+        for (const item of data) {
+          if (item.slug) {
+            const s = String(item.slug).trim().toLowerCase();
+            if (item.custom_schema !== undefined && item.custom_schema !== null) {
+              if (typeof item.custom_schema === "string" && item.custom_schema.trim()) {
+                mergedMap[s] = item.custom_schema.trim();
+              } else {
+                delete mergedMap[s];
+              }
+            }
+          }
+        }
+        return NextResponse.json({ success: true, schemasMap: mergedMap });
+      }
+    } catch (e) {
+      // Supabase query error fallback
+    }
     return NextResponse.json({ success: true, schemasMap: localMap });
   }
 
@@ -47,7 +71,7 @@ export async function GET(request) {
       .eq("slug", cleanSlug)
       .single();
 
-    if (!error && data && data.custom_schema) {
+    if (!error && data && data.custom_schema !== undefined && data.custom_schema !== null) {
       return NextResponse.json({
         success: true,
         slug: cleanSlug,

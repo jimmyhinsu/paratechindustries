@@ -645,6 +645,18 @@ export default function AdminDashboard() {
         .eq("slug", slug);
 
       if (error) throw error;
+
+      // Clean up schema file storage as well
+      try {
+        await fetch("/api/product-schema", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug, customSchema: "" })
+        });
+      } catch (schemaErr) {
+        console.warn("Schema cleanup notice:", schemaErr);
+      }
+
       setProductsState(prev => prev.filter(p => p.slug !== slug));
       setNotification({ type: "success", message: `Deleted product "${name}" from database` });
       triggerSitemapSync();

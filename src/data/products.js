@@ -4,14 +4,16 @@ import productFaqsJson from "./product-faqs.json";
 import productSchemasJson from "./product-schemas.json";
 
 export function getResolvedCustomSchema(itemSchema, slug) {
-  if (itemSchema && typeof itemSchema === "string" && itemSchema.trim()) {
-    return itemSchema.trim();
-  }
-  if (itemSchema && typeof itemSchema === "object") {
-    try {
-      return JSON.stringify(itemSchema, null, 2);
-    } catch {
-      return "";
+  if (itemSchema !== undefined && itemSchema !== null) {
+    if (typeof itemSchema === "string") {
+      return itemSchema.trim();
+    }
+    if (typeof itemSchema === "object") {
+      try {
+        return JSON.stringify(itemSchema, null, 2);
+      } catch {
+        return "";
+      }
     }
   }
   const cleanSlug = String(slug || "").trim().toLowerCase();
