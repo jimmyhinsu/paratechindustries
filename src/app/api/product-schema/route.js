@@ -3,6 +3,9 @@ import fs from "fs";
 import path from "path";
 import { supabase } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const SCHEMAS_FILE_PATH = path.join(process.cwd(), "src", "data", "product-schemas.json");
 
 function readLocalSchemas() {

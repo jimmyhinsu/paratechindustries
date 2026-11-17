@@ -501,6 +501,21 @@ export default function AdminDashboard() {
         metaKeywordsText: Array.isArray(prod.metaKeywords) ? prod.metaKeywords.join(", ") : (prod.metaKeywords || ""),
         customSchema: prod.customSchema || ""
       });
+
+      // Fresh sync directly from API in case client bundle holds a static snapshot
+      if (prod.slug) {
+        fetch(`/api/product-schema?slug=${encodeURIComponent(prod.slug)}`)
+          .then(res => res.json())
+          .then(resData => {
+            if (resData && resData.success && resData.customSchema !== undefined) {
+              setProductFormData(prev => ({
+                ...prev,
+                customSchema: resData.customSchema || ""
+              }));
+            }
+          })
+          .catch(() => {});
+      }
     } else {
       setIsEditingProduct(false);
       setProductFormData(INITIAL_PRODUCT_FORM);
