@@ -177,13 +177,13 @@ export default function Footer() {
           <div className={styles.extra}>
             <h4>Follow Us</h4>
             <div className={styles.social}>
-              <a href="">
+              <a href="https://www.facebook.com/share/1FxiLQUGio/">
                 <Facebook />
               </a>
-              <a href="">
+              <a href="https://www.instagram.com/paratechindustries/">
                 <Instagram />
               </a>
-              <a href="">
+              <a href="https://www.youtube.com/@paratechindustries">
                 <Youtube />
               </a>
             </div>

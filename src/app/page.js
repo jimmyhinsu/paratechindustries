@@ -13,7 +13,9 @@ import { laserFaqData } from "@/data/faqs";
 import ScrollToTop from "@/common/ScrollToTop";
 
 export const metadata = {
-  title: "Laser Machine Manufacturer in Surat, India",
+  title: {
+    absolute: "Laser Machine Manufacturers in India | Fiber, UV & CO2",
+  },
   description:
     "Paratech Industries is a laser machine manufacturer in India with 10+ years of experience in fiber laser marking, cutting, engraving and welding machines.",
   keywords: [
@@ -27,7 +29,7 @@ export const metadata = {
     canonical: "https://paratechindustries.com/",
   },
   openGraph: {
-    title: "Laser Machine Manufacturer in Surat, India",
+    title: "Laser Machine Manufacturers in India | Fiber, UV & CO2",
     description:
       "Paratech Industries is a laser machine manufacturer in India with 10+ years of experience in fiber laser marking, cutting, engraving and welding machines.",
     url: "https://paratechindustries.com/",
@@ -97,10 +99,10 @@ export default function Home() {
       <Aboutsection />
       <Ourservices />
       <OurClients />
+      <HomeIndustries />
       <Increaser />
       <Feature />
       <WhyParatech />
-      <HomeIndustries />
       <Review />
       <FAQ />
       <Contactsection />

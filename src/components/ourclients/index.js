@@ -111,7 +111,7 @@ export default function OurClients() {
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
           <span>TRUSTED BY INDUSTRIES</span>
-          <h2>Our Clients</h2>
+          <h2>Our Valuable Clients</h2>
           <p>
             Businesses across manufacturing and industrial sectors rely on Paratech Industries for precision laser machinery and application-focused solutions.
           </p>
