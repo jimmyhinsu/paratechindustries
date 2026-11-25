@@ -244,7 +244,7 @@ export default function LaserMarkingMachinePage() {
 
           <div className={styles.productsGrid}>
             {/* Fiber Laser Marking */}
-            <div className={styles.productCard}>
+            <Link href="/products/fiber-laser-marking-machine" className={styles.productCard}>
               <div className={styles.cardImg}>
                 <Image src={flmHero} alt="Fiber Laser Marking Machine" fill sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
@@ -266,15 +266,15 @@ export default function LaserMarkingMachinePage() {
                     <li>Traceability</li>
                   </ul>
                 </div>
-                <Link href="/products/fiber-laser-marking-machine" className={styles.exploreLink}>
+                <div className={styles.exploreLink}>
                   <span>Explore Fiber Laser Marking Machine</span>
                   <FaArrowRight />
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
 
             {/* UV Laser Marking */}
-            <div className={styles.productCard}>
+            <Link href="/products/uv-laser-marking-machine" className={styles.productCard}>
               <div className={styles.cardImg}>
                 <Image src={uvImg} alt="UV Laser Marking Machine" fill sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
@@ -294,15 +294,15 @@ export default function LaserMarkingMachinePage() {
                     <li>Precision parts</li>
                   </ul>
                 </div>
-                <Link href="/products/uv-laser-marking-machine" className={styles.exploreLink}>
+                <div className={styles.exploreLink}>
                   <span>Explore UV Laser Marking Machine</span>
                   <FaArrowRight />
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
 
             {/* Online Laser Marking */}
-            <div className={styles.productCard}>
+            <Link href="/products/online-laser-marking-machine" className={styles.productCard}>
               <div className={styles.cardImg}>
                 <Image src={olmmImg} alt="Online Laser Marking Machine" fill sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
@@ -320,15 +320,15 @@ export default function LaserMarkingMachinePage() {
                     <li>Batch traceability</li>
                   </ul>
                 </div>
-                <Link href="/products/online-laser-marking-machine" className={styles.exploreLink}>
+                <div className={styles.exploreLink}>
                   <span>Explore Online Laser Marking Machine</span>
                   <FaArrowRight />
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
 
             {/* Customised Laser Marking */}
-            <div className={styles.productCard}>
+            <Link href="/products/customise-laser-machine" className={styles.productCard}>
               <div className={styles.cardImg}>
                 <Image src={customImg} alt="Customised Laser Marking Machine" fill sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
@@ -346,15 +346,15 @@ export default function LaserMarkingMachinePage() {
                     <li>Rotary indexing</li>
                   </ul>
                 </div>
-                <Link href="/products/customise-laser-machine" className={styles.exploreLink}>
+                <div className={styles.exploreLink}>
                   <span>Enquire About Custom Laser Marking</span>
                   <FaArrowRight />
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
 
             {/* 3D Laser Marking */}
-            <div className={styles.productCard}>
+            <Link href="/products/3d-marking" className={styles.productCard}>
               <div className={styles.cardImg}>
                 <Image src={dmarkingImg} alt="3D Laser Marking Machine" fill sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
@@ -374,12 +374,12 @@ export default function LaserMarkingMachinePage() {
                     <li>Detailed logos</li>
                   </ul>
                 </div>
-                <Link href="/products/3d-marking" className={styles.exploreLink}>
+                <div className={styles.exploreLink}>
                   <span>Explore 3D Laser Marking Machine</span>
                   <FaArrowRight />
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
