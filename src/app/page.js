@@ -96,12 +96,12 @@ export default function Home() {
       <Herobanner />
       <Aboutsection />
       <Ourservices />
+      <OurClients />
       <Increaser />
       <Feature />
       <WhyParatech />
       <HomeIndustries />
       <Review />
-      <OurClients />
       <FAQ />
       <Contactsection />
     </>
