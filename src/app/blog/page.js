@@ -5,6 +5,7 @@ import Commonherobanner from "@/components/commonherobanner";
 import common from "@/assests/images/common.jpg";
 import { blogImageMap } from "@/data/blogs";
 import { supabase } from "@/lib/supabase";
+import { getAllVennerArticles, normalizeVennerArticle } from "@/lib/venner";
 import styles from "./blog.module.scss";
 import { FiArrowRight } from "react-icons/fi";
 import Contactsection from "@/components/contactsection";
@@ -36,7 +37,7 @@ export const metadata = {
   },
 };
 
-async function getBlogs() {
+async function getSupabaseBlogs() {
   try {
     const { data, error } = await supabase
       .from("blogs")
@@ -45,26 +46,43 @@ async function getBlogs() {
 
     if (error) throw error;
 
-    const mapped = (data || []).map((blog) => ({
+    return (data || []).map((blog) => ({
       ...blog,
       image: blogImageMap[blog.image] || blog.image,
       readTime: blog.read_time || blog.readTime,
     }));
-
-    return mapped.sort((a, b) => {
-      const dateA = new Date(a.date);
-      const dateB = new Date(b.date);
-      const timeA = isNaN(dateA.getTime()) ? 0 : dateA.getTime();
-      const timeB = isNaN(dateB.getTime()) ? 0 : dateB.getTime();
-      if (timeB !== timeA) {
-        return timeB - timeA;
-      }
-      return b.id - a.id;
-    });
   } catch (err) {
     console.error("Failed to load blogs on server:", err);
     return [];
   }
+}
+
+async function getBlogs() {
+  const [supabaseBlogs, vennerRaw] = await Promise.all([
+    getSupabaseBlogs(),
+    getAllVennerArticles(),
+  ]);
+
+  const vennerBlogs = (vennerRaw || []).map(normalizeVennerArticle);
+  const seenSlugs = new Set();
+  const combined = [];
+
+  for (const blog of [...vennerBlogs, ...supabaseBlogs]) {
+    if (!blog?.slug || seenSlugs.has(blog.slug)) continue;
+    seenSlugs.add(blog.slug);
+    combined.push(blog);
+  }
+
+  return combined.sort((a, b) => {
+    const dateA = new Date(a.rawDate || a.date);
+    const dateB = new Date(b.rawDate || b.date);
+    const timeA = isNaN(dateA.getTime()) ? 0 : dateA.getTime();
+    const timeB = isNaN(dateB.getTime()) ? 0 : dateB.getTime();
+    if (timeB !== timeA) {
+      return timeB - timeA;
+    }
+    return String(b.id).localeCompare(String(a.id));
+  });
 }
 
 export default async function BlogList() {
@@ -92,15 +110,21 @@ export default async function BlogList() {
               {blogs.map((blog) => (
                 <article key={blog.id} className={styles.card}>
                   <div className={styles.imageWrapper}>
-                    {blog.image && (
-                      <Image
-                        src={blog.image}
-                        alt={blog.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        priority={blog.id === 1 || blog.id === 12}
-                      />
-                    )}
+                    {blog.image &&
+                      (blog.isVenner ? (
+                        <img
+                          src={blog.image}
+                          alt={blog.imageAlt || blog.title}
+                        />
+                      ) : (
+                        <Image
+                          src={blog.image}
+                          alt={blog.title}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          priority={blog.id === 1 || blog.id === 12}
+                        />
+                      ))}
                   </div>
                   <div className={styles.cardBody}>
                     <div className={styles.metaInfo}>

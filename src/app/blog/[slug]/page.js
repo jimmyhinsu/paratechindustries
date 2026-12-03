@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { blogImageMap } from "@/data/blogs";
 import { supabase } from "@/lib/supabase";
+import { getArticle, normalizeVennerArticle } from "@/lib/venner";
 import styles from "../blog.module.scss";
 import { FiArrowLeft, FiUser, FiCalendar } from "react-icons/fi";
 import Contactsection from "@/components/contactsection";
@@ -11,20 +12,31 @@ import ScrollToTop from "./ScrollToTop";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to fetch blog data on the server
+// Helper to fetch blog data on the server (Venner SEO + Supabase fallback)
 async function getBlog(slug) {
   try {
-    const { data, error } = await supabase
-      .from("blogs")
-      .select("*")
-      .eq("slug", slug)
-      .single();
+    const [vennerArticle, supabaseRes] = await Promise.all([
+      getArticle(slug),
+      supabase.from("blogs").select("*").eq("slug", slug).single(),
+    ]);
 
+    if (vennerArticle) {
+      const normalized = normalizeVennerArticle(vennerArticle);
+      return {
+        ...normalized,
+        seo: vennerArticle.seo,
+        url: vennerArticle.url,
+        contentHtml: vennerArticle.contentHtml,
+        tags: vennerArticle.tags,
+      };
+    }
+
+    const { data, error } = supabaseRes;
     if (error || !data) return null;
     return {
       ...data,
       image: blogImageMap[data.image] || data.image,
-      readTime: data.read_time || data.readTime
+      readTime: data.read_time || data.readTime,
     };
   } catch (err) {
     console.error("Failed to load blog on server:", err);
@@ -45,9 +57,14 @@ export async function generateMetadata({ params }) {
   }
 
   const slug = resolvedParams.slug;
-  const canonicalUrl = `https://paratechindustries.com/blog/${slug}`;
-  const title = blog.meta_title || `${blog.title} | Paratech Industries`;
-  const description = blog.meta_description || blog.excerpt?.replace(/<[^>]*>/g, '')?.substring(0, 160) || "";
+  const canonicalUrl = blog.url || `https://paratechindustries.com/blog/${slug}`;
+  const title =
+    blog.seo?.title || blog.meta_title || `${blog.title} | Paratech Industries`;
+  const description =
+    blog.seo?.description ||
+    blog.meta_description ||
+    blog.excerpt?.replace(/<[^>]*>/g, "")?.substring(0, 160) ||
+    "";
 
   return {
     title,
@@ -107,37 +124,63 @@ export default async function BlogDetail({ params }) {
           </header>
 
           <div className={styles.detailImageWrapper}>
-            {blog.image && (
-              <Image
-                src={blog.image}
-                alt={blog.title}
-                fill
-                priority
-                sizes="(max-width: 900px) 100vw, 900px"
-              />
-            )}
+            {blog.image &&
+              (blog.isVenner ? (
+                <img src={blog.image} alt={blog.imageAlt || blog.title} />
+              ) : (
+                <Image
+                  src={blog.image}
+                  alt={blog.title}
+                  fill
+                  priority
+                  sizes="(max-width: 900px) 100vw, 900px"
+                />
+              ))}
           </div>
 
           <div className={styles.detailContent}>
-            {blog.excerpt && (
-              <div dangerouslySetInnerHTML={{ __html: blog.excerpt }} />
+            {blog.isVenner && blog.contentHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: blog.contentHtml }} />
+            ) : (
+              <>
+                {blog.excerpt && (
+                  <div dangerouslySetInnerHTML={{ __html: blog.excerpt }} />
+                )}
+                {blog.content &&
+                  Array.isArray(blog.content) &&
+                  blog.content.map((block, idx) => {
+                    if (block.type === "paragraph") {
+                      return (
+                        <p
+                          key={idx}
+                          dangerouslySetInnerHTML={{ __html: block.text }}
+                        />
+                      );
+                    } else if (block.type === "heading") {
+                      return (
+                        <h2
+                          key={idx}
+                          dangerouslySetInnerHTML={{ __html: block.text }}
+                        />
+                      );
+                    } else if (block.type === "list") {
+                      return (
+                        <ul key={idx}>
+                          {block.items &&
+                            Array.isArray(block.items) &&
+                            block.items.map((item, itemIdx) => (
+                              <li
+                                key={itemIdx}
+                                dangerouslySetInnerHTML={{ __html: item }}
+                              />
+                            ))}
+                        </ul>
+                      );
+                    }
+                    return null;
+                  })}
+              </>
             )}
-            {blog.content && Array.isArray(blog.content) && blog.content.map((block, idx) => {
-              if (block.type === "paragraph") {
-                return <p key={idx} dangerouslySetInnerHTML={{ __html: block.text }} />;
-              } else if (block.type === "heading") {
-                return <h2 key={idx} dangerouslySetInnerHTML={{ __html: block.text }} />;
-              } else if (block.type === "list") {
-                return (
-                  <ul key={idx}>
-                    {block.items && Array.isArray(block.items) && block.items.map((item, itemIdx) => (
-                      <li key={itemIdx} dangerouslySetInnerHTML={{ __html: item }} />
-                    ))}
-                  </ul>
-                );
-              }
-              return null;
-            })}
           </div>
 
           {/* Blog Tags at bottom of detail page */}
@@ -148,8 +191,8 @@ export default async function BlogDetail({ params }) {
                 {(Array.isArray(blog.tags)
                   ? blog.tags
                   : typeof blog.tags === "string"
-                  ? blog.tags.split(",")
-                  : []
+                    ? blog.tags.split(",")
+                    : []
                 )
                   .map((t) => t.trim())
                   .filter(Boolean)

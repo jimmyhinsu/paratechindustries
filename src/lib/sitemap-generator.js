@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { getAllVennerArticles } from "./venner";
 import { defaultProductsList } from "@/data/products";
 
 const BASE_URL = "https://paratechindustries.com";
@@ -54,7 +55,7 @@ export async function getSitemapData() {
     priority: 0.8,
   }));
 
-  // 3. Fetch Blogs
+  // 3. Fetch Blogs (Supabase + Venner SEO)
   let blogs = [];
   try {
     const { data, error } = await supabase
@@ -69,11 +70,35 @@ export async function getSitemapData() {
     console.error("Error fetching blogs for sitemap:", e);
   }
 
-  const blogEntries = (blogs || []).map((b) => ({
-    url: `${BASE_URL}/blog/${b.slug}`,
-    lastmod: formatLastmodDate(b.updated_at || b.created_at || b.date || today),
-    priority: 0.8,
-  }));
+  let vennerArticles = [];
+  try {
+    vennerArticles = await getAllVennerArticles();
+  } catch (e) {
+    console.error("Error fetching Venner articles for sitemap:", e);
+  }
+
+  const seenBlogSlugs = new Set();
+  const blogEntries = [];
+
+  for (const a of vennerArticles || []) {
+    if (!a?.slug || seenBlogSlugs.has(a.slug)) continue;
+    seenBlogSlugs.add(a.slug);
+    blogEntries.push({
+      url: `${BASE_URL}/blog/${a.slug}`,
+      lastmod: formatLastmodDate(a.updatedAt || a.publishedAt || a.createdAt || today),
+      priority: 0.8,
+    });
+  }
+
+  for (const b of blogs || []) {
+    if (!b?.slug || seenBlogSlugs.has(b.slug)) continue;
+    seenBlogSlugs.add(b.slug);
+    blogEntries.push({
+      url: `${BASE_URL}/blog/${b.slug}`,
+      lastmod: formatLastmodDate(b.updated_at || b.created_at || b.date || today),
+      priority: 0.8,
+    });
+  }
 
   return [...staticPages, ...productEntries, ...blogEntries];
 }
