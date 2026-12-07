@@ -1,6 +1,10 @@
-const getBaseUrl = () => process.env.VENNER_API_URL;
+const DEFAULT_VENNER_API_URL = "https://seo.vennerwp.com/api/public/v1";
+const DEFAULT_VENNER_API_KEY = "vsk_DiXe2VoriWhKPI0RcQDZa0jXMhMahAoI";
+
+const getBaseUrl = () => process.env.VENNER_API_URL || DEFAULT_VENNER_API_URL;
+const getApiKey = () => process.env.VENNER_API_KEY || DEFAULT_VENNER_API_KEY;
 const getHeaders = () => ({
-  Authorization: `Bearer ${process.env.VENNER_API_KEY}`,
+  Authorization: `Bearer ${getApiKey()}`,
 });
 
 /**
@@ -9,7 +13,7 @@ const getHeaders = () => ({
  */
 export async function getArticles(page = 1) {
   const base = getBaseUrl();
-  if (!base || !process.env.VENNER_API_KEY) {
+  if (!base || !getApiKey()) {
     return { articles: [], total: 0, totalPages: 0 };
   }
 
@@ -61,7 +65,7 @@ export async function getAllVennerArticles() {
  */
 export async function getArticle(slug) {
   const base = getBaseUrl();
-  if (!base || !process.env.VENNER_API_KEY || !slug) {
+  if (!base || !getApiKey() || !slug) {
     return null;
   }
 
