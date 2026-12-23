@@ -7,7 +7,7 @@ import { blogImageMap } from "@/data/blogs";
 import { supabase } from "@/lib/supabase";
 import { getAllVennerArticles, normalizeVennerArticle } from "@/lib/venner";
 import styles from "./blog.module.scss";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Contactsection from "@/components/contactsection";
 import ScrollToTop from "@/common/ScrollToTop";
 export const dynamic = "force-dynamic";
@@ -85,8 +85,44 @@ async function getBlogs() {
   });
 }
 
-export default async function BlogList() {
+const BLOGS_PER_PAGE = 9;
+
+function getPageHref(page) {
+  return page <= 1 ? "/blog" : `/blog?page=${page}`;
+}
+
+function getPaginationItems(currentPage, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const items = [1];
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  if (start > 2) items.push("ellipsis-start");
+  for (let p = start; p <= end; p += 1) {
+    items.push(p);
+  }
+  if (end < totalPages - 1) items.push("ellipsis-end");
+  items.push(totalPages);
+
+  return items;
+}
+
+export default async function BlogList({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
   const blogs = await getBlogs();
+  const totalPages = Math.max(1, Math.ceil(blogs.length / BLOGS_PER_PAGE));
+  const parsedPage = Number.parseInt(resolvedSearchParams?.page, 10);
+  const currentPage =
+    Number.isNaN(parsedPage) || parsedPage < 1
+      ? 1
+      : Math.min(parsedPage, totalPages);
+
+  const startIndex = (currentPage - 1) * BLOGS_PER_PAGE;
+  const paginatedBlogs = blogs.slice(startIndex, startIndex + BLOGS_PER_PAGE);
+  const paginationItems = getPaginationItems(currentPage, totalPages);
 
   return (
     <>
@@ -106,46 +142,116 @@ export default async function BlogList() {
               </p>
             </div>
           ) : (
-            <div className={styles.grid}>
-              {blogs.map((blog) => (
-                <article key={blog.id} className={styles.card}>
-                  <div className={styles.imageWrapper}>
-                    {blog.image &&
-                      (blog.isVenner ? (
-                        <img
-                          src={blog.image}
-                          alt={blog.imageAlt || blog.title}
-                        />
-                      ) : (
-                        <Image
-                          src={blog.image}
-                          alt={blog.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          priority={blog.id === 1 || blog.id === 12}
-                        />
-                      ))}
-                  </div>
-                  <div className={styles.cardBody}>
-                    <div className={styles.metaInfo}>
-                      <span className={styles.category}>{blog.category}</span>
-                      <span className={styles.date}>{blog.date}</span>
+            <>
+              <div className={styles.grid}>
+                {paginatedBlogs.map((blog, index) => (
+                  <article key={blog.id} className={styles.card}>
+                    <div className={styles.imageWrapper}>
+                      {blog.image &&
+                        (blog.isVenner ? (
+                          <img
+                            src={blog.image}
+                            alt={blog.imageAlt || blog.title}
+                          />
+                        ) : (
+                          <Image
+                            src={blog.image}
+                            alt={blog.title}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            priority={index < 3}
+                          />
+                        ))}
                     </div>
-                    <h2 className={styles.cardTitle}>{blog.title}</h2>
-                    <div
-                      className={styles.excerpt}
-                      dangerouslySetInnerHTML={{ __html: blog.excerpt }}
-                    />
+                    <div className={styles.cardBody}>
+                      <div className={styles.metaInfo}>
+                        <span className={styles.category}>{blog.category}</span>
+                        <span className={styles.date}>{blog.date}</span>
+                      </div>
+                      <h2 className={styles.cardTitle}>{blog.title}</h2>
+                      <div
+                        className={styles.excerpt}
+                        dangerouslySetInnerHTML={{ __html: blog.excerpt }}
+                      />
+                      <Link
+                        href={`/blog/${blog.slug}`}
+                        className={styles.readMoreBtn}
+                      >
+                        Read More <FiArrowRight />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  className={styles.pagination}
+                  aria-label="Blog pagination"
+                >
+                  {currentPage > 1 ? (
                     <Link
-                      href={`/blog/${blog.slug}`}
-                      className={styles.readMoreBtn}
+                      href={getPageHref(currentPage - 1)}
+                      className={`${styles.pageBtn} ${styles.navBtn}`}
+                      aria-label="Previous page"
                     >
-                      Read More <FiArrowRight />
+                      <FiChevronLeft />
+                      <span>Prev</span>
                     </Link>
+                  ) : (
+                    <span
+                      className={`${styles.pageBtn} ${styles.navBtn} ${styles.disabledBtn}`}
+                      aria-disabled="true"
+                    >
+                      <FiChevronLeft />
+                      <span>Prev</span>
+                    </span>
+                  )}
+
+                  <div className={styles.pageNumbers}>
+                    {paginationItems.map((item) =>
+                      typeof item === "number" ? (
+                        <Link
+                          key={item}
+                          href={getPageHref(item)}
+                          className={`${styles.pageBtn} ${
+                            item === currentPage ? styles.activePage : ""
+                          }`}
+                          aria-current={
+                            item === currentPage ? "page" : undefined
+                          }
+                        >
+                          {item}
+                        </Link>
+                      ) : (
+                        <span key={item} className={styles.ellipsis}>
+                          ...
+                        </span>
+                      )
+                    )}
                   </div>
-                </article>
-              ))}
-            </div>
+
+                  {currentPage < totalPages ? (
+                    <Link
+                      href={getPageHref(currentPage + 1)}
+                      className={`${styles.pageBtn} ${styles.navBtn}`}
+                      aria-label="Next page"
+                    >
+                      <span>Next</span>
+                      <FiChevronRight />
+                    </Link>
+                  ) : (
+                    <span
+                      className={`${styles.pageBtn} ${styles.navBtn} ${styles.disabledBtn}`}
+                      aria-disabled="true"
+                    >
+                      <span>Next</span>
+                      <FiChevronRight />
+                    </span>
+                  )}
+                </nav>
+              )}
+            </>
           )}
         </div>
       </section>
