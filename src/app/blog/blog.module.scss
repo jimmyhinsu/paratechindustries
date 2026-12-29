@@ -151,6 +151,22 @@
   }
 }
 
+.readMoreLoading {
+  color: #1f1f1f;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.readMoreSpinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #d4d4d8;
+  border-top-color: #1f1f1f;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
 // Blog Detail Page Styles
 .detailSection {
   padding: 60px 0 0px 0;

@@ -8,7 +8,8 @@ import { blogImageMap } from "@/data/blogs";
 import { supabase } from "@/lib/supabase";
 import { getAllVennerArticles, normalizeVennerArticle } from "@/lib/venner";
 import styles from "./blog.module.scss";
-import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import ReadMoreLink from "./ReadMoreLink";
 import Contactsection from "@/components/contactsection";
 import ScrollToTop from "@/common/ScrollToTop";
 export const revalidate = 300;
@@ -181,12 +182,7 @@ export default async function BlogList({ searchParams }) {
                         className={styles.excerpt}
                         dangerouslySetInnerHTML={{ __html: blog.excerpt }}
                       />
-                      <Link
-                        href={`/blog/${blog.slug}`}
-                        className={styles.readMoreBtn}
-                      >
-                        Read More <FiArrowRight />
-                      </Link>
+                      <ReadMoreLink href={`/blog/${blog.slug}`} />
                     </div>
                   </article>
                 ))}
