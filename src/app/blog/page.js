@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { unstable_cache } from "next/cache";
 import Commonherobanner from "@/components/commonherobanner";
 import common from "@/assests/images/common.jpg";
 import { blogImageMap } from "@/data/blogs";
@@ -10,8 +11,7 @@ import styles from "./blog.module.scss";
 import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Contactsection from "@/components/contactsection";
 import ScrollToTop from "@/common/ScrollToTop";
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 export const metadata = {
   title: "Insights & Technical Blog",
@@ -41,7 +41,7 @@ async function getSupabaseBlogs() {
   try {
     const { data, error } = await supabase
       .from("blogs")
-      .select("*")
+      .select("id, slug, title, excerpt, category, date, read_time, image, author")
       .order("id", { ascending: true });
 
     if (error) throw error;
@@ -57,13 +57,16 @@ async function getSupabaseBlogs() {
   }
 }
 
-async function getBlogs() {
+async function fetchCombinedBlogs() {
   const [supabaseBlogs, vennerRaw] = await Promise.all([
     getSupabaseBlogs(),
     getAllVennerArticles(),
   ]);
 
-  const vennerBlogs = (vennerRaw || []).map(normalizeVennerArticle);
+  const vennerBlogs = (vennerRaw || []).map((article) => {
+    const { venner, ...cardFields } = normalizeVennerArticle(article);
+    return cardFields;
+  });
   const seenSlugs = new Set();
   const combined = [];
 
@@ -84,6 +87,11 @@ async function getBlogs() {
     return String(b.id).localeCompare(String(a.id));
   });
 }
+
+const getBlogs = unstable_cache(fetchCombinedBlogs, ["blog-list-all"], {
+  revalidate: 300,
+  tags: ["blogs", "venner"],
+});
 
 const BLOGS_PER_PAGE = 9;
 
