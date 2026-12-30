@@ -35,17 +35,6 @@ const reviews = [
       "Great Performance and Precision! I’ve been using this laser machine for several months, and the results have been excellent. The engraving quality is sharp and consistent, even on detailed designs. The printing speed is faster than expected, and the software interface is easy to learn.",
   },
   {
-    name: "Ritu Patel",
-    badge: "3 reviews · 3 photos",
-    isLocalGuide: false,
-    timeAgo: "3 months ago",
-    product: "Laser Marking & Laser Welding Machine",
-    rating: 5,
-    avatarColor: "#0f9d58",
-    review:
-      "Based on available reviews, Paratech Industries machines are generally considered good for precision work, especially laser marking and laser welding applications. Customers have mentioned satisfactory machine performance, product quality, and prompt support.",
-  },
-  {
     name: "Zeel Butani",
     badge: "6 reviews · 2 photos",
     isLocalGuide: false,
