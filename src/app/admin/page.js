@@ -333,10 +333,10 @@ export default function AdminDashboard() {
     setFaqModalProduct(prod);
     const existingFaqs = Array.isArray(prod.faqs) && prod.faqs.length > 0
       ? prod.faqs.map(f => ({
-          id: f.id || `faq-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-          question: f.question || "",
-          answer: f.answer || ""
-        }))
+        id: f.id || `faq-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+        question: f.question || "",
+        answer: f.answer || ""
+      }))
       : [];
     setQuickFaqs(existingFaqs);
   };
@@ -443,18 +443,18 @@ export default function AdminDashboard() {
       };
 
       const cardImgVal = prod.rawCardImage || (typeof prod.cardImage === "string" ? prod.cardImage : "");
-      
+
       const prodImgs = Array.isArray(prod.rawProductImages) && prod.rawProductImages.length > 0
         ? prod.rawProductImages
         : Array.isArray(prod.productImages)
-        ? prod.productImages.map(extractImgStr).filter(Boolean)
-        : [];
+          ? prod.productImages.map(extractImgStr).filter(Boolean)
+          : [];
 
       const appImgs = Array.isArray(prod.rawApplicationImages) && prod.rawApplicationImages.length > 0
         ? prod.rawApplicationImages
         : Array.isArray(prod.applicationImages)
-        ? prod.applicationImages.map(extractImgStr).filter(Boolean)
-        : [];
+          ? prod.applicationImages.map(extractImgStr).filter(Boolean)
+          : [];
 
       let specList = [];
       if (Array.isArray(prod.specifications) && prod.specifications.length > 0) {
@@ -474,10 +474,10 @@ export default function AdminDashboard() {
 
       const prodFaqs = Array.isArray(prod.faqs) && prod.faqs.length > 0
         ? prod.faqs.map(f => ({
-            id: f.id || `faq-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            question: f.question || "",
-            answer: f.answer || ""
-          }))
+          id: f.id || `faq-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+          question: f.question || "",
+          answer: f.answer || ""
+        }))
         : [];
 
       setProductFormData({
@@ -514,7 +514,7 @@ export default function AdminDashboard() {
               }));
             }
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     } else {
       setIsEditingProduct(false);
@@ -2048,7 +2048,7 @@ export default function AdminDashboard() {
         )}
 
         <footer className={styles.adminFooter}>
-          <p>© 2026 Paratech Industrial Company. All rights reserved.</p>
+          <p>© 2026 Paratech Industries Company. All rights reserved.</p>
         </footer>
       </main>
 
@@ -2214,7 +2214,7 @@ export default function AdminDashboard() {
 
               </div>
 
-                  <footer className={styles.modalFooter}>
+              <footer className={styles.modalFooter}>
                 <button type="button" className={styles.secondaryBtn} onClick={() => setIsModalOpen(false)}>
                   Cancel
                 </button>
@@ -2682,7 +2682,7 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                                    <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Custom Schema (JSON-LD)</label>
                     <textarea
                       rows={6}
