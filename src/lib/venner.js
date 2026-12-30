@@ -21,7 +21,7 @@ export async function getArticles(page = 1) {
     const res = await fetch(`${base}/articles?page=${page}`, {
       headers: getHeaders(),
       next: { revalidate: 300, tags: ["venner"] },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!res.ok) {
@@ -74,7 +74,7 @@ export async function getArticle(slug) {
     const res = await fetch(`${base}/articles/${encodeURIComponent(slug)}`, {
       headers: getHeaders(),
       next: { revalidate: 300, tags: ["venner"] },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
 
     return res.ok ? await res.json() : null;

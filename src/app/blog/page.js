@@ -58,9 +58,18 @@ async function getSupabaseBlogs() {
   }
 }
 
-async function fetchCombinedBlogs() {
+const getCachedSupabaseBlogs = unstable_cache(
+  getSupabaseBlogs,
+  ["supabase-blog-list"],
+  {
+    revalidate: 300,
+    tags: ["blogs"],
+  }
+);
+
+async function getBlogs() {
   const [supabaseBlogs, vennerRaw] = await Promise.all([
-    getSupabaseBlogs(),
+    getCachedSupabaseBlogs(),
     getAllVennerArticles(),
   ]);
 
@@ -88,11 +97,6 @@ async function fetchCombinedBlogs() {
     return String(b.id).localeCompare(String(a.id));
   });
 }
-
-const getBlogs = unstable_cache(fetchCombinedBlogs, ["blog-list-all"], {
-  revalidate: 300,
-  tags: ["blogs", "venner"],
-});
 
 const BLOGS_PER_PAGE = 9;
 
