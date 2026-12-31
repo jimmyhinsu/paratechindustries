@@ -4,7 +4,6 @@ import styles from "./youtubevideos.module.scss";
 import { FaYoutube, FaPlay, FaExternalLinkAlt } from "react-icons/fa";
 import { FiChevronLeft, FiChevronRight, FiCalendar } from "react-icons/fi";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
 
 import "swiper/css";
 
@@ -90,16 +89,10 @@ export default function YoutubeVideos({ videos = [] }) {
               const perView = Number(breakpointParams?.slidesPerView);
               if (!Number.isNaN(perView)) setVisibleCount(perView);
             }}
-            modules={[Autoplay]}
             spaceBetween={12}
             slidesPerView={3}
             loop={videos.length > 3}
             speed={800}
-            autoplay={{
-              delay: 3500,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            }}
             breakpoints={{
               0: { slidesPerView: 1, spaceBetween: 10 },
               640: { slidesPerView: 1, spaceBetween: 12 },
