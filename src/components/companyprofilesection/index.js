@@ -12,7 +12,7 @@ export default function Companyprofilesection() {
             <div className={styles.profileContent}>
               <h2>Company Profile</h2>
               <p>
-                Formed as a Sole Proprietorship in 2010, we Paratech Industries
+                Formed as a Sole Proprietorship in 2014, we Paratech Industries
                 today have established ourselves as a high-level manufacturer,
                 supplier, and exporter for extensive ranges such as Jewellery
                 Laser Soldering Machine, Laser Spot Soldering Machine, Jewellery
