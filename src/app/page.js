@@ -5,12 +5,16 @@ import Herobanner from "@/components/herobanner";
 import Increaser from "@/components/increaser";
 import Ourservices from "@/components/ourservices";
 import WhyParatech from "@/components/whyparatech";
+import YoutubeVideos from "@/components/youtubevideos";
 import HomeIndustries from "@/components/homeindustries";
 import Review from "@/components/review";
 import OurClients from "@/components/ourclients";
 import FAQ from "@/components/faq";
 import { laserFaqData } from "@/data/faqs";
+import { getYoutubeVideos } from "@/lib/youtube";
 import ScrollToTop from "@/common/ScrollToTop";
+
+export const revalidate = 1800;
 
 export const metadata = {
   title: {
@@ -38,7 +42,8 @@ export const metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const youtubeVideos = await getYoutubeVideos();
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -106,6 +111,7 @@ export default function Home() {
       <Review />
       <FAQ />
       <Contactsection />
+      <YoutubeVideos videos={youtubeVideos} />
     </>
   );
 }
