@@ -92,8 +92,8 @@ export default function YoutubeVideos({ videos = [] }) {
             }}
             modules={[Autoplay]}
             spaceBetween={12}
-            slidesPerView={4}
-            loop={videos.length > 4}
+            slidesPerView={3}
+            loop={videos.length > 3}
             speed={800}
             autoplay={{
               delay: 3500,
@@ -102,9 +102,9 @@ export default function YoutubeVideos({ videos = [] }) {
             }}
             breakpoints={{
               0: { slidesPerView: 1, spaceBetween: 10 },
-              640: { slidesPerView: 2, spaceBetween: 12 },
-              768: { slidesPerView: 3, spaceBetween: 12 },
-              1024: { slidesPerView: 4, spaceBetween: 12 },
+              640: { slidesPerView: 1, spaceBetween: 12 },
+              768: { slidesPerView: 2, spaceBetween: 12 },
+              1024: { slidesPerView: 3, spaceBetween: 12 },
             }}
             className={styles.slider}
           >
