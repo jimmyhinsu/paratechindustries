@@ -140,6 +140,7 @@
   .slide {
     height: auto;
     display: flex;
+    padding: 0 10px;
   }
 
   .videoCard {
@@ -167,7 +168,7 @@
   .videoWrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 10 / 11;
     background-color: #0f172a;
     overflow: hidden;
   }
@@ -253,8 +254,29 @@
       overflow: hidden;
     }
 
-    .watchLink {
+    .cardFooter {
       margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .uploadDate {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+
+      svg {
+        font-size: 12px;
+      }
+    }
+
+    .watchLink {
       display: inline-flex;
       align-items: center;
       gap: 6px;

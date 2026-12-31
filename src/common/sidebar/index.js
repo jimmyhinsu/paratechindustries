@@ -61,6 +61,9 @@ export default function Sidebar({ isOpen, onClose }) {
 
             {isDropdownOpen && (
               <div className={styles.dropdownMenu}>
+                <Link href="/products" onClick={onClose}>
+                  All Products
+                </Link>
                 <Link href="/laser-marking-machine" onClick={onClose}>
                   Laser Marking Machine
                 </Link>

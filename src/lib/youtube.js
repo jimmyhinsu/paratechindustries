@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+
 const YOUTUBE_CHANNEL_HANDLE = "@paratechindustries";
 
 const FALLBACK_VIDEOS = [
@@ -5,21 +7,25 @@ const FALLBACK_VIDEOS = [
     id: "7-hwFcDPPlk",
     title: "Fiber Laser Marking Machine | Plastic & Metal Marking",
     isShort: true,
+    publishedAt: "",
   },
   {
     id: "UYHGqfFB1fM",
     title: "Bottle Date Coding in 10 Seconds | Laser Marking Demo",
     isShort: true,
+    publishedAt: "",
   },
   {
     id: "n1QhRlLo1cY",
     title: "Automatic Laser Marking on Thread Reel",
     isShort: true,
+    publishedAt: "",
   },
   {
     id: "grPlKLXXq_c",
     title: "High-Speed Industrial Laser Marking Magic",
     isShort: true,
+    publishedAt: "",
   },
 ];
 
@@ -130,6 +136,49 @@ async function fetchTabVideos(tabPath, isShortTab) {
   }
 }
 
+function formatUploadDate(rawDate) {
+  if (!rawDate) return "";
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+async function fetchRawVideoUploadDate(videoId) {
+  try {
+    const res = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!res.ok) return "";
+    const html = await res.text();
+    const match =
+      html.match(/"publishDate":"([^"]+)"/) ||
+      html.match(/"uploadDate":"([^"]+)"/);
+
+    return match?.[1] ? formatUploadDate(match[1]) : "";
+  } catch {
+    return "";
+  }
+}
+
+const fetchVideoUploadDate = (videoId) =>
+  unstable_cache(
+    () => fetchRawVideoUploadDate(videoId),
+    ["youtube-upload-date", videoId],
+    { revalidate: 86400, tags: ["youtube"] }
+  )();
+
 /**
  * Auto-sync uploaded videos and shorts from @paratechindustries.
  * Revalidates every 30 minutes via Next.js fetch cache.
@@ -149,5 +198,20 @@ export async function getYoutubeVideos() {
     combined.push(item);
   }
 
-  return combined.length > 0 ? combined : FALLBACK_VIDEOS;
+  if (combined.length === 0) {
+    return FALLBACK_VIDEOS;
+  }
+
+  const batchSize = 10;
+  for (let i = 0; i < combined.length; i += batchSize) {
+    const batch = combined.slice(i, i + batchSize);
+    const dates = await Promise.all(
+      batch.map((video) => fetchVideoUploadDate(video.id))
+    );
+    batch.forEach((video, idx) => {
+      video.publishedAt = dates[idx] || "";
+    });
+  }
+
+  return combined;
 }

@@ -1,8 +1,8 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./youtubevideos.module.scss";
 import { FaYoutube, FaPlay, FaExternalLinkAlt } from "react-icons/fa";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiCalendar } from "react-icons/fi";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 
@@ -11,18 +11,48 @@ import "swiper/css";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@paratechindustries";
 
 export default function YoutubeVideos({ videos = [] }) {
-  const [activeVideoId, setActiveVideoId] = useState(null);
+  const [clickedVideoId, setClickedVideoId] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(3);
+  const [isInView, setIsInView] = useState(false);
   const swiperRef = useRef(null);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   if (!videos || videos.length === 0) return null;
 
-  const handlePlayVideo = (videoId) => {
-    setActiveVideoId(videoId);
+  const isSlideVisible = (idx) => {
+    const total = videos.length;
+    for (let offset = 0; offset < Math.min(visibleCount, total); offset += 1) {
+      if ((activeIndex + offset) % total === idx) return true;
+    }
+    return false;
+  };
+
+  const handlePlayWithSound = (videoId) => {
+    setClickedVideoId(videoId);
     swiperRef.current?.autoplay?.stop();
   };
 
   return (
-    <section className={styles.youtubeSection}>
+    <section ref={sectionRef} className={styles.youtubeSection}>
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
           <div className={styles.youtubeBadge}>
@@ -49,11 +79,21 @@ export default function YoutubeVideos({ videos = [] }) {
           <Swiper
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
+              setActiveIndex(swiper.realIndex || 0);
+              const perView = Number(swiper.params.slidesPerView);
+              if (!Number.isNaN(perView)) setVisibleCount(perView);
+            }}
+            onSlideChange={(swiper) => {
+              setActiveIndex(swiper.realIndex || 0);
+            }}
+            onBreakpoint={(swiper, breakpointParams) => {
+              const perView = Number(breakpointParams?.slidesPerView);
+              if (!Number.isNaN(perView)) setVisibleCount(perView);
             }}
             modules={[Autoplay]}
-            spaceBetween={24}
-            slidesPerView={3}
-            loop={videos.length > 3}
+            spaceBetween={12}
+            slidesPerView={4}
+            loop={videos.length > 4}
             speed={800}
             autoplay={{
               delay: 3500,
@@ -61,63 +101,77 @@ export default function YoutubeVideos({ videos = [] }) {
               pauseOnMouseEnter: true,
             }}
             breakpoints={{
-              0: { slidesPerView: 1, spaceBetween: 16 },
-              640: { slidesPerView: 1, spaceBetween: 20 },
-              768: { slidesPerView: 2, spaceBetween: 20 },
-              1024: { slidesPerView: 3, spaceBetween: 24 },
+              0: { slidesPerView: 1, spaceBetween: 10 },
+              640: { slidesPerView: 2, spaceBetween: 12 },
+              768: { slidesPerView: 3, spaceBetween: 12 },
+              1024: { slidesPerView: 4, spaceBetween: 12 },
             }}
             className={styles.slider}
           >
-          {videos.map((video) => {
-            const isPlaying = activeVideoId === video.id;
-            return (
-              <SwiperSlide key={video.id} className={styles.slide}>
-                <article className={styles.videoCard}>
-                  <div className={styles.videoWrapper}>
-                    {isPlaying ? (
-                      <iframe
-                        src={`https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0`}
-                        title={video.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className={styles.iframe}
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.thumbnailBtn}
-                        onClick={() => handlePlayVideo(video.id)}
-                        aria-label={`Play video: ${video.title}`}
-                      >
-                        <img
-                          src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-                          alt={video.title}
-                          loading="lazy"
-                        />
-                        <span className={styles.playOverlay}>
-                          <span className={styles.playCircle}>
-                            <FaPlay />
-                          </span>
-                        </span>
-                      </button>
-                    )}
-                  </div>
+            {videos.map((video, idx) => {
+              const isClicked = clickedVideoId === video.id;
+              const shouldAutoplayMuted = isInView && isSlideVisible(idx);
+              const showIframe = isClicked || shouldAutoplayMuted;
+              const embedSrc = isClicked
+                ? `https://www.youtube.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`
+                : `https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&loop=1&playlist=${video.id}&playsinline=1&rel=0`;
 
-                  <div className={styles.cardBody}>
-                    <h3>{video.title}</h3>
-                    <a
-                      href={`https://www.youtube.com/watch?v=${video.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.watchLink}
-                    >
-                      Watch on YouTube <FaExternalLinkAlt />
-                    </a>
-                  </div>
-                </article>
-              </SwiperSlide>
-            );
-          })}
+              return (
+                <SwiperSlide key={video.id} className={styles.slide}>
+                  <article className={styles.videoCard}>
+                    <div className={styles.videoWrapper}>
+                      {showIframe ? (
+                        <iframe
+                          src={embedSrc}
+                          title={video.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className={styles.iframe}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.thumbnailBtn}
+                          onClick={() => handlePlayWithSound(video.id)}
+                          aria-label={`Play video: ${video.title}`}
+                        >
+                          <img
+                            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                            alt={video.title}
+                            loading="lazy"
+                          />
+                          <span className={styles.playOverlay}>
+                            <span className={styles.playCircle}>
+                              <FaPlay />
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className={styles.cardBody}>
+                      <h3>{video.title}</h3>
+                      <div className={styles.cardFooter}>
+                        <a
+                          href={`https://www.youtube.com/watch?v=${video.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.watchLink}
+                        >
+                          Watch on YouTube <FaExternalLinkAlt />
+                        </a>
+                        {video.publishedAt && (
+                          <span className={styles.uploadDate}>
+                            <FiCalendar />
+                            {video.publishedAt}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </SwiperSlide>
+              );
+            })}
           </Swiper>
 
           <button
