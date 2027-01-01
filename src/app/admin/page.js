@@ -2048,7 +2048,7 @@ export default function AdminDashboard() {
         )}
 
         <footer className={styles.adminFooter}>
-          <p>© 2026 Paratech Industries Company. All rights reserved.</p>
+          <p>© 2027 Paratech Industries Company. All rights reserved.</p>
         </footer>
       </main>
 

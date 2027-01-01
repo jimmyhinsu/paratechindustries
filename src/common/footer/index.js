@@ -125,7 +125,7 @@ export default function Footer() {
           </div>
 
           <div className={styles.footerBottom}>
-            <p>© 2026 Paratech Industries Company. All rights reserved.</p>
+            <p>© 2027 Paratech Industries Company. All rights reserved.</p>
           </div>
         </div>
       </footer>
